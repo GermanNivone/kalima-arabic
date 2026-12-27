@@ -40,7 +40,7 @@ function inTag(w,n){return !n||w.tag===n||n===2&&marked[w.l]?.split(' ').include
 const modes={flip:'Карточки',test:'Тест',write:'Ввод слова'}, tasks={trans:'Перевод',syn:'Синонимы',ant:'Антонимы',mix:'Вперемешку'}, groups={all:'Все слова',fav:'Избранное',errors:'Мои ошибки'}, directions={ar:'С арабского на русский',ru:'С русского на арабский'}
 const read=()=>{try{return JSON.parse(localStorage.getItem('kalima-1'))||{}}catch{return {}}}
 let st={mode:'test',task:'trans',dir:'ar',size:10,l:0,tag:0,group:'all',fav:[],err:[],seen:{},yes:0,no:0,deck:[],pos:0,results:[],...read()}
-let tab='train',query='',dl=0,df='all',dt=0,expanded=new Set(),vowel=false,allV=false,shown=false,context=false,timer,answer=null,options=[],answered='',warn=false
+let tab='train',query='',dl=0,df='all',dt=0,expanded=new Set(),vowel=true,allV=true,shown=false,context=false,timer,answer=null,options=[],answered='',warn=false
 function save(){try{localStorage.setItem('kalima-1',JSON.stringify(st))}catch{if(!warn){toast('Браузер заблокировал сохранение прогресса');warn=true}}}
 function toast(msg){$('#notice').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',2700)}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -53,7 +53,7 @@ function pool(){
  let t=st.task==='mix'?shuffle(allTasks(w))[0]:st.task
  return [w.id,t,t==='trans'?st.dir:'ar'].join('.')})
 }
-function clear(){vowel=false;shown=false;context=false;options=[];answered='';answer=null}
+function clear(){vowel=true;shown=false;context=false;options=[];answered='';answer=null}
 function start(first=false,keys=null,random=false){
  let list=shuffle(keys||pool())
  if(!random&&!keys)list.sort((a,b)=>(st.seen[a]?.tries||0)-(st.seen[b]?.tries||0))
@@ -87,7 +87,7 @@ function play(){
  const p=$('#play'),n=st.deck.length,i=st.pos,good=st.results.filter(Boolean).length
  const banner=st.group!=='all'||st.tag&&st.group!=='errors'||st.l?`<div class="between spread" style="margin-bottom:13px"><span class="small">${[lessons[st.l],st.group!=='all'?groups[st.group]:'',st.tag&&st.group!=='errors'?src[st.tag]:''].filter(Boolean).join(' · ')}</span>${B('reset','','Сбросить фильтры','text')}</div>`:''
  if(!n){p.innerHTML=banner+'<div class="box center">'+icon(st.group==='errors'?'done':'dict',44)+'<h2>'+(st.group==='errors'?'Ошибок для повтора нет':'Нет подходящих слов')+'</h2><p class="muted">'+(st.group==='fav'?'Сохрани слова с помощью закладки на карточке.':'Здесь можно выбрать другой урок или вернуться ко всем словам.')+'</p>'+B('reset','','Ко всем словам','btn primary')+'</div>';return}
- if(i>=n){p.innerHTML=banner+`<div class="box center">${icon('done',54)}<h2>Раунд завершён</h2><p>Верно <b>${good} из ${n}</b> · ${Math.round(100*good/n)}%</p><div class="row">${good<n?B('retry','','Повторить ошибки · '+(n-good),'btn'):''}${B('again','','Ещё раунд','btn primary')}</div></div><div class="box"><h3>Ответы</h3>${st.deck.map((k,j)=>{let {w,t}=split(k);return '<div class="item"><span class="'+(st.results[j]?'good':'bad')+'">'+icon(st.results[j]?'done':'wrong')+'</span><b>'+ar(plain(w.a))+'</b><span>'+ (t==='trans'?w.r:ar(w[t].a)+' · '+w[t].r)+'</span></div>'}).join('')}</div>`;return}
+ if(i>=n){p.innerHTML=banner+`<div class="box center">${icon('done',54)}<h2>Раунд завершён</h2><p>Верно <b>${good} из ${n}</b> · ${Math.round(100*good/n)}%</p><div class="row">${good<n?B('retry','','Повторить ошибки · '+(n-good),'btn'):''}${B('again','','Ещё раунд','btn primary')}</div></div><div class="box"><h3>Ответы</h3>${st.deck.map((k,j)=>{let {w,t}=split(k);return '<div class="item"><span class="'+(st.results[j]?'good':'bad')+'">'+icon(st.results[j]?'done':'wrong')+'</span><b>'+ar(w.a)+'</b><span>'+ (t==='trans'?w.r:ar(w[t].a)+' · '+w[t].r)+'</span></div>'}).join('')}</div>`;return}
  const {w,t,d}=split(st.deck[i]),rev=d==='ru',z=t==='trans'?w:w[t],visible=vowel||shown||answer!==null
  const srcWord=rev?w.r:visible?w.a:plain(w.a),len=plain(srcWord).length
  const ambiguous=(!rev&&['حمل','يقضي','دقيق','علم','أعلام','عين','أعضاء','خير','حمل / يحمل','عين / يعين','قضى / يقضي','الهدى','شعار','ضرب مثلا','قلب / يقلب','مرق','سنه','البيعة','طليق','رق','رعى / يرعى','رعى الأمانة','دار','سراح','قوي / يقوى','أرضى / يرضي','أطلع / يطلع','جائزة','أشاع / يشيع','مثل / يمثل','حديثة','عامة','الشرطة','الخير'].includes(plain(w.a)))||words.some(o=>o.id!==w.id&&(rev?o.r===w.r:plain(o.a.split(' /')[0])===plain(w.a.split(' /')[0])))
@@ -97,7 +97,7 @@ function play(){
  <div class="scene"><div class="between corners"><span class="chip">${icon('dict',16)} Урок ${w.l}</span>${mark(w.id,true)}</div>
  <div class="word ${len>21?'long':len>12?'mid':''} ${rev?'ru':''}">${rev?srcWord:ar(srcWord)}</div>
  ${!rev&&(ambiguous||context)?'<div class="hint">'+ar(visible?w.c.a:plain(w.c.a))+'</div>':''}
- <div class="tools">${rev&&st.mode!=='test'?'<span class="chip">На арабский</span>':answer!==null||shown?'':B('vowel','',icon(visible?'hide':'eye',18)+(visible?'Скрыть огласовки':'Огласовки'),'glass')}${rev||ambiguous||shown||answer!==null?'':B('context','',icon('dict',16)+(context?'Скрыть пример':'Пример'),'glass')}</div></div>
+ <div class="tools">${rev&&st.mode!=='test'?'<span class="chip">На арабский</span>':answer!==null||shown?'':B('vowel','',icon(visible?'hide':'eye',18)+(visible?'Скрыть огласовки':'Показать огласовки'),'glass')}${rev||ambiguous||shown||answer!==null?'':B('context','',icon('dict',16)+(context?'Скрыть пример':'Пример'),'glass')}</div></div>
  <div id="task"></div>`
  const q=$('#task')
  if(shown||answer!==null){
@@ -111,7 +111,7 @@ function play(){
  if(st.mode==='flip')q.innerHTML+=B('reveal','',icon('flip')+'Перевернуть карточку','btn primary wide')+'<div class="foot">Нажми <kbd>Пробел</kbd>, чтобы увидеть ответ</div>'
  if(st.mode==='write'){
  let arabic=rev||t!=='trans'
- q.innerHTML+='<form id="write" class="row write"><input class="field" id="typed" required autocomplete="off" maxlength="160" spellcheck="false" aria-label="Ответ" '+(arabic?'dir="rtl" lang="ar" placeholder="اكتب هنا"':'placeholder="Перевод на русский"')+'>'+B('check','','Проверить','btn primary')+'</form><p class="small" style="margin-top:12px">'+(arabic?'Можно без огласовок. Для глагола достаточно одной из двух форм.':'Достаточно одного значения. Другой верный вариант можно зачесть вручную.')+'</p>'
+ q.innerHTML+='<form id="write" class="row write"><input class="field" id="typed" required autocomplete="off" maxlength="160" spellcheck="false" aria-label="Ответ" '+(arabic?'dir="rtl" lang="ar" placeholder="اُكْتُبْ هُنَا"':'placeholder="Перевод на русский"')+'>'+B('check','','Проверить','btn primary')+'</form><p class="small" style="margin-top:12px">'+(arabic?'Можно без огласовок. Для глагола достаточно одной из двух форм.':'Достаточно одного значения. Другой верный вариант можно зачесть вручную.')+'</p>'
  $('#write').onsubmit=e=>{e.preventDefault();check()}
  }
 }
@@ -166,7 +166,7 @@ function next(){
 }
 function begin(keys,random=false){tab='train';start(false,keys,random);render();backToCard()}
 function dictionary(){
- A.innerHTML=`<div class="between heading"><h1>${df==='fav'?'Избранное':'Словарь'}</h1>${B('dictTrain','','Тренировать','btn primary')}</div><div class="filters"><input class="field" placeholder="Поиск на арабском или русском" aria-label="Поиск в словаре" id="search" dir="auto" value="${esc(query)}">${lessonBtn(dl,'dl')}${select('df',groups,df,'Подборка')}${select('dt',src,dt,'Источник слов')}${B('showAll','',icon(allV?'hide':'eye',17)+'Огласовки','btn '+(allV?'active':''))}</div><div class="between" style="margin-bottom:14px"><p class="small" id="count"></p><span class="small">Нажми на слово для разбора</span></div><div class="dict" id="entries"></div>`
+ A.innerHTML=`<div class="between heading"><h1>${df==='fav'?'Избранное':'Словарь'}</h1>${B('dictTrain','','Тренировать','btn primary')}</div><div class="filters"><input class="field" placeholder="Поиск на арабском или русском" aria-label="Поиск в словаре" id="search" dir="auto" value="${esc(query)}">${lessonBtn(dl,'dl')}${select('df',groups,df,'Подборка')}${select('dt',src,dt,'Источник слов')}${B('showAll','',icon(allV?'hide':'eye',17)+(allV?'Скрыть огласовки':'Показать огласовки'),'btn '+(allV?'active':''))}</div><div class="between" style="margin-bottom:14px"><p class="small" id="count"></p><span class="small">Нажми на слово для разбора</span></div><div class="dict" id="entries"></div>`
  $('#search').oninput=e=>{query=e.target.value;entries()}
  $('#df').onchange=e=>{df=e.target.value;dictionary();header()}
  $('#dt').onchange=e=>{dt=+e.target.value;entries()}
@@ -191,7 +191,7 @@ function modal(kind){
  let title={lessons:'Выбери урок',dl:'Выбери урок',mode:'Режим',task:'Задание',settings:'Настройки тренировки'}[kind],body=''
  if(kind==='settings'){
    let sel=(key,label,data)=>'<label for="'+key+'">'+label+'</label>'+select(key,data,st[key],label)
-   body=sel('dir','Направление перевода',directions)+sel('size','Заданий за раунд',{5:'5 заданий',10:'10 заданий',20:'20 заданий',30:'30 заданий',999:'Все доступные'})+sel('tag','Слова из учебника',src)+sel('group','Подборка',groups)+'<p class="small" style="margin-top:16px">По умолчанию слова без огласовок. В ошибках повторяются исходные задания по выбранным урокам. Отбор по источнику к ошибкам не применяется.</p>'+B('apply','','Начать раунд','btn primary')
+   body=sel('dir','Направление перевода',directions)+sel('size','Заданий за раунд',{5:'5 заданий',10:'10 заданий',20:'20 заданий',30:'30 заданий',999:'Все доступные'})+sel('tag','Слова из учебника',src)+sel('group','Подборка',groups)+'<p class="small" style="margin-top:16px">Огласовки видны сразу. Их можно скрыть для самопроверки. В ошибках повторяются исходные задания по выбранным урокам. Отбор по источнику к ошибкам не применяется.</p>'+B('apply','','Начать раунд','btn primary')
  }else if(['mode','task'].includes(kind))body=side(kind==='mode'?modes:tasks,kind)+(kind==='task'?B('errors','',icon('errors')+'Мои ошибки · '+st.err.length,'side'):'')
  else body=Object.entries({0:'Все уроки',...lessons}).map(([k,v])=>{
  const on=k==(kind==='dl'?dl:st.l)

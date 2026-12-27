@@ -1,9 +1,23 @@
 <!doctype html><html lang="ru"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Калима · Тренажёр арабского</title>
-<link rel="stylesheet" href="style.css">
-<link rel="preload" as="image" href="dusk.svg">
-</head><body>
-<header><div class="wrap top"><button class="brand" data-do="nav" data-v="train"><svg width="41" height="42" viewBox="0 0 42 42" fill="none"><rect x="1" y="9" width="25" height="31" rx="6" transform="rotate(-13 1 9)" fill="#9BB6FF"/><rect x="12" y="1" width="27" height="34" rx="6.5" transform="rotate(8 12 1)" fill="#355FE5" stroke="white" stroke-width="2"/><path d="M25 10q-.1 8 7 9-7.9 0-9.5 8 .1-8-7-9 7.9 0 9.5-8" fill="white"/></svg>Калима</button><nav id="nav"></nav><div id="actions"></div></div></header>
-<main class="wrap" id="app"></main><dialog id="dialog"></dialog><div id="notice" role="status"></div>
-<script src="data.js"></script><script src="main.js"></script></body></html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калима · Перерыв</title>
+<style>body{display:grid;min-height:100dvh;place-items:center;margin:0;color:white;background:#2c4caf url(dusk.svg) center/cover;font:18px system-ui;text-align:center}main{padding:25px}h1{font-size:clamp(28px,6vw,44px);margin:14px}output{display:block;font:bold 56px system-ui;font-variant-numeric:tabular-nums}p{line-height:1.55}</style>
+</head><body><main><b>Калима</b><h1>Небольшой перерыв</h1><p>Тренажёр откроется автоматически через</p><output id="clock">…</output></main>
+<script>
+(async function(){
+let until=1798387939055;
+try{
+ const r=await fetch('./index.html?pause=1798387939055',{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(3000)});
+ const deployed=Date.parse(r.headers.get('last-modified')), now=Date.parse(r.headers.get('date'));
+ if(r.ok&&isFinite(deployed)&&isFinite(now)&&deployed<=now+2000&&Math.abs(until-300000-deployed)<120000)until=Date.now()+Math.min(300000,deployed+300000-now);
+}catch{}
+until=Math.min(until,Date.now()+300000);
+function tick(){
+ const n=Math.ceil((until-Date.now())/1000);
+ if(n<=0){document.open();document.write("\u003c!doctype html>\u003chtml lang=\"ru\">\u003chead>\n\u003cmeta charset=\"UTF-8\">\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>Калима · Тренажёр арабского\u003c/title>\n\u003clink rel=\"stylesheet\" href=\"style.css\">\n\u003clink rel=\"preload\" as=\"image\" href=\"dusk.svg\">\n\u003c/head>\u003cbody>\n\u003cheader>\u003cdiv class=\"wrap top\">\u003cbutton class=\"brand\" data-do=\"nav\" data-v=\"train\">\u003csvg width=\"41\" height=\"42\" viewBox=\"0 0 42 42\" fill=\"none\">\u003crect x=\"1\" y=\"9\" width=\"25\" height=\"31\" rx=\"6\" transform=\"rotate(-13 1 9)\" fill=\"#9BB6FF\"/>\u003crect x=\"12\" y=\"1\" width=\"27\" height=\"34\" rx=\"6.5\" transform=\"rotate(8 12 1)\" fill=\"#355FE5\" stroke=\"white\" stroke-width=\"2\"/>\u003cpath d=\"M25 10q-.1 8 7 9-7.9 0-9.5 8 .1-8-7-9 7.9 0 9.5-8\" fill=\"white\"/>\u003c/svg>Калима\u003c/button>\u003cnav id=\"nav\">\u003c/nav>\u003cdiv id=\"actions\">\u003c/div>\u003c/div>\u003c/header>\n\u003cmain class=\"wrap\" id=\"app\">\u003c/main>\u003cdialog id=\"dialog\">\u003c/dialog>\u003cdiv id=\"notice\" role=\"status\">\u003c/div>\n\u003cscript src=\"data.js\">\u003c/script>\u003cscript src=\"main.js\">\u003c/script>\u003c/body>\u003c/html>\n");document.close();return}
+ document.getElementById('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+ setTimeout(tick,250);
+}
+tick()
+})();
+</script></body></html>
